@@ -253,29 +253,89 @@ if (startBtn) {
   });
 }
 
-topics.forEach((topic) => {
-  topic.addEventListener("mouseenter", () => {
-    const topicNum = topic.querySelector(".num");
+/* The leaf images overlap as rectangles, so the browser can hand a click on
+   leaf 1 to leaf 2 or 3. Instead find the topmost leaf whose image is really
+   opaque under the pointer, and use that one for hover and click. */
+const hitCanvases = new Map();
 
-    if (!circle || !circleText || !topicNum) return;
+function leafAlphaAt(topic, x, y) {
+  const img = topic.querySelector("img");
+  const rect = img.getBoundingClientRect();
+  if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return 0;
+  if (!img.naturalWidth) return 255;
 
-    const key = topicNum.getAttribute("data-lang-key");
+  let ctx = hitCanvases.get(img);
+  if (!ctx) {
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    hitCanvases.set(img, ctx);
+  }
 
-    circleText.textContent = topicNum.textContent;
-    circleText.setAttribute("data-lang-key", key);
+  const px = Math.floor(((x - rect.left) / rect.width) * img.naturalWidth);
+  const py = Math.floor(((y - rect.top) / rect.height) * img.naturalHeight);
+  try {
+    return ctx.getImageData(px, py, 1, 1).data[3];
+  } catch (e) {
+    return 255; // canvas blocked (file://): fall back to the box
+  }
+}
 
-    circle.classList.add("hover-active");
-  });
+function leafAt(x, y) {
+  const list = Array.from(topics).reverse(); // later leaves are drawn on top
+  return list.find((topic) => leafAlphaAt(topic, x, y) > 20) || null;
+}
 
-  topic.addEventListener("mouseleave", () => {
-    if (!circle || !circleText) return;
+let hitTopic = null;
 
+function setHitTopic(topic) {
+  if (topic === hitTopic) return;
+  if (hitTopic) hitTopic.classList.remove("hit");
+  hitTopic = topic;
+  document.body.style.cursor = topic ? "pointer" : "";
+
+  if (!circle || !circleText) return;
+
+  if (!topic) {
     circleText.textContent = "";
     circleText.removeAttribute("data-lang-key");
-
     circle.classList.remove("hover-active");
+    return;
+  }
+
+  topic.classList.add("hit");
+  const topicNum = topic.querySelector(".num");
+  if (!topicNum) return;
+  circleText.textContent = topicNum.textContent;
+  circleText.setAttribute("data-lang-key", topicNum.getAttribute("data-lang-key"));
+  circle.classList.add("hover-active");
+}
+
+if (document.querySelector(".topic-container")) {
+  document.addEventListener("mousemove", (event) => {
+    if (!document.body.classList.contains("start-open")) return;
+    setHitTopic(leafAt(event.clientX, event.clientY));
   });
-});
+
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (!event.isTrusted) return; // our own re-dispatched click
+      const clicked = event.target.closest && event.target.closest(".topic");
+      if (!clicked) return;
+
+      const real = leafAt(event.clientX, event.clientY);
+      if (real === clicked) return;
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (real) real.click();
+    },
+    true
+  );
+}
     </script>
   </body>
 </html>

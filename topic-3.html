@@ -132,6 +132,9 @@
   </head>
 
   <body>
+
+
+    <main>
     <a class="home-button home-btn" href="index.html">
       <img src="./assets/images/home.png" alt="" />
     </a>
@@ -142,7 +145,6 @@
       <div class="gujrati">G</div>
     </div>
 
-    <main>
       <div class="left-container">
         <div class="page-title">
           <span class="num" data-lang-key="num.3"></span>
@@ -296,11 +298,6 @@
       </div>
     </main>
 
-    <a href="pranam.html" class="pranam-link">
-      <img src="./assets/images/arowAsset.png" alt="" />
-      <span data-lang-key="pranam"></span>
-    </a>
-
     <script src="./assets/plugins/swiper/swiper-bundle.min.js"></script>
     <script src="./assets/js/data.js"></script>
     <script src="./assets/js/app.js"></script>
@@ -352,7 +349,6 @@
       function updateButtons(swiper) {
         prevBtn.classList.toggle("hide", swiper.isBeginning);
         nextBtn.classList.toggle("hide", swiper.isEnd);
-        document.body.classList.toggle("is-last-slide", swiper.isEnd);
       }
 
       function resetTextSlides() {

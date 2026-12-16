@@ -175,7 +175,7 @@ body.start-open .topic-container {
   transition: transform 0.3s ease-in;
 }
 
-.topic-container .topic:hover img {
+.topic-container .topic.hit img {
   transform: scale(0.9);
 }
 
@@ -189,6 +189,23 @@ body.start-open .topic-container {
   color: white;
   font-size: 2vw;
   font-family: "BalooRegular", sans-serif;
+}
+
+/* Same menu text spacing for English, Hindi and Gujarati so they look alike. */
+.topic-container .topic .text {
+  line-height: 1.1;
+}
+
+.topic-container .topic-2 .text,
+.topic-container .topic-3 .text {
+  font-size: 1.8vw;
+  top: 50%;
+  line-height: 1.1;
+}
+
+.topic-container .topic-2 .num,
+.topic-container .topic-3 .num {
+  top: 31%;
 }
 
 .circle {
@@ -937,4 +954,31 @@ body.is-last-slide .pranam-link {
 .page:hover .page-tip {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
+}
+
+/* ---------- Topic pages: one 16:9 stage ----------
+   Home button, language toggle, title pill and the visual all live inside this
+   box, so their positions are measured from the same place instead of mixing
+   window height (%) with window width (vw). The stage fills the window height
+   and only scrolls when the window is shorter than ~46vw. */
+body > main {
+  height: min(max(100vh, 46.2vw), 56.25vw);
+  margin: 0 auto;
+}
+
+body > main > .home-btn,
+body > main > .language-container {
+  position: absolute;
+}
+
+/* Keep scrolling, but hide the scrollbar visually. */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
