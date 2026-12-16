@@ -145,8 +145,10 @@ body {
 .topic-container {
   opacity: 0;
   position: fixed;
-  width: 80%;
-  height: 90%;
+  /* Fixed 16:9 shape (80vw x 90% of a 16:9 window) so the leaves, sized in vw,
+     stay joined at any window shape instead of drifting apart. */
+  width: 80vw;
+  height: 50.625vw;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) scale(0);
@@ -962,12 +964,15 @@ body.is-last-slide .pranam-link {
    window height (%) with window width (vw). The stage fills the window height
    and only scrolls when the window is shorter than ~46vw. */
 body > main {
+  position: relative;
   height: min(max(100vh, 46.2vw), 56.25vw);
   margin: 0 auto;
 }
 
 body > main > .home-btn,
-body > main > .language-container {
+body > main > .language-container,
+body > main > .page-title,
+body > main > .topic-container {
   position: absolute;
 }
 
